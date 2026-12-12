@@ -209,6 +209,21 @@ python3 skills/jiangshan-atlas/scripts/jiangshan.py --year 763 --place 剑外,�
 python3 skills/jiangshan-atlas/scripts/jiangshan.py --year 1079,1080,1094,1097 --place 湖州,黄州,惠州,儋州 --out /tmp/sushi_exile.png
 ```
 
+**Clean print figure (year + layers, no chronicle pane).** For a plate rather than an
+application screenshot, use the in-app **Export** button or the batch renderer. It
+selects the year, omits the navigation/timeline/史志 pane, promotes modern province
+boundaries over the historical wash, and writes an exact-size PNG:
+
+```bash
+pip install -r scripts/requirements-export.txt   # selenium
+python3 scripts/export_figure.py --year -108 --layers polities,provinces,terrain \
+  --lang en --only-main --hide-hydro-labels \
+  --width 3600 --height 2400 --out exports/han-108bce.png
+```
+
+See [docs/export-figure.md](docs/export-figure.md) for all options and the `?export=1`
+URL protocol.
+
 ### 3. Browser JavaScript API (`window.atlasAPI`) & In-Browser WebMCP (`navigator.modelContext`)
 
 In browser automation environments (Playwright) or WebMCP-enabled AI browsers (`navigator.modelContext`), the page automatically registers `jiangshan_locate`, `jiangshan_inspect`, and `jiangshan_open_person`, and exposes `window.atlasAPI`:

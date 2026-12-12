@@ -1,0 +1,580 @@
+/* ==========================================================================
+   Atlas export / figure layout
+   --------------------------------------------------------------------------
+   Activated by `?export=1` on index.html (html.export-mode). It removes the
+   application chrome and lays out a print-ready plate: masthead, map frame and
+   legend/footer. The map is still the live atlas SVG, so every historical layer
+   and label comes from the same data used by the interactive site.
+
+   The design is authored against a 1200 x 800 CSS px viewport (2400 x 1600 at
+   deviceScaleFactor 2). `--fig-u` scales all dimensions from the viewport width,
+   so the same layout is reproducible at 3:2 output sizes.
+   ========================================================================== */
+
+html.export-mode {
+  --fig-u: clamp(0.72px, 0.083333vw, 2.4px);
+  --fig-paper: #f3eee4;
+  --fig-ink: #2b2622;
+  --fig-muted: #7f766b;
+  --fig-hairline: rgba(43, 38, 34, 0.16);
+  --fig-han: #b5452f;
+  --fig-modern: #2e6672;
+  background: var(--fig-paper);
+}
+
+html.export-mode,
+html.export-mode body {
+  height: 100%;
+  overflow: hidden;
+}
+
+html.export-mode body {
+  background: var(--fig-paper);
+}
+
+/* Letterbox the application to a clean plate ------------------------------- */
+html.export-mode #atlas-shell {
+  position: relative;
+  grid-template-rows: minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  padding: calc(94 * var(--fig-u)) calc(36 * var(--fig-u)) calc(70 * var(--fig-u));
+  background: var(--fig-paper);
+}
+
+html.export-mode #nav-bar,
+html.export-mode #scrubber-dock {
+  display: none !important;
+}
+
+html.export-mode #workspace-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+
+html.export-mode #chronicle-pane,
+html.export-mode #map-search-box,
+html.export-mode #gesture-guide,
+html.export-mode #map-key,
+html.export-mode #act-toggle-pane,
+html.export-mode #milestone-balloon,
+html.export-mode #hover-tip,
+html.export-mode #challenge-card,
+html.export-mode #challenge-mobile-dock,
+html.export-mode #genealogy-card,
+html.export-mode #journey-card,
+html.export-mode #canvas-br-dock .canvas-reset-btn {
+  display: none !important;
+}
+
+html.export-mode #viewport-frame {
+  border: 1px solid rgba(43, 38, 34, 0.28);
+  border-right: 1px solid rgba(43, 38, 34, 0.28);
+  box-shadow:
+    0 0 0 1px rgba(255, 252, 245, 0.55) inset,
+    0 calc(2 * var(--fig-u)) calc(10 * var(--fig-u)) rgba(43, 38, 34, 0.08);
+  cursor: default;
+}
+
+html.export-mode #atlas-svg,
+html.export-mode #atlas-svg * {
+  cursor: default !important;
+  animation: none !important;
+  transition: none !important;
+}
+
+/* The figure is static: no hovering, dragging or accidental edits. */
+html.export-mode #viewport-frame {
+  pointer-events: none;
+}
+
+/* Cartographic ink --------------------------------------------------------- */
+/* Han territory reads a little stronger on paper than on screen. */
+html.export-mode #atlas-svg.terrain-active .polity-shape {
+  fill-opacity: 0.31;
+  stroke-width: 1.55;
+  stroke-opacity: 0.8;
+}
+
+html.export-mode #atlas-svg.terrain-active .polity-shape.rival {
+  fill-opacity: 0.25;
+  stroke-width: 1.3;
+  stroke-opacity: 0.66;
+}
+
+html.export-mode #atlas-svg.terrain-active .polity-shape.neighbor {
+  fill-opacity: 1;
+}
+
+/* Modern provincial boundaries are the comparison layer: teal ink, clearly
+   distinct from the vermilion Han border. The national outline is heavier. */
+/* The live map puts a white casing under every province stroke so the lines
+   read over its saturated fills. On this pale print plate the casing turns the
+   dashed interior lines into white dashes; the teal ink is clear on its own. */
+html.export-mode #atlas-svg .province-boundary-casing,
+html.export-mode #atlas-svg.terrain-active .province-boundary-casing {
+  display: none;
+}
+
+html.export-mode #atlas-svg .province-boundary-interior,
+html.export-mode #atlas-svg.terrain-active .province-boundary-interior {
+  stroke: #3f7f8a;
+  stroke-width: 1.06;
+  stroke-dasharray: 3.7 2.2;
+  stroke-opacity: 0.88;
+}
+
+html.export-mode #atlas-svg .province-boundary-outer,
+html.export-mode #atlas-svg.terrain-active .province-boundary-outer {
+  stroke: #1f5660;
+  stroke-width: 1.95;
+  stroke-dasharray: none;
+  stroke-opacity: 0.98;
+}
+
+/* The nine-dash maritime claim runs far past this land-territory frame; a
+   half-visible dashed tail would read as a stray mark. The land national
+   boundary is what the comparison needs. */
+html.export-mode #atlas-svg .province-shape.maritime-dash,
+html.export-mode #atlas-svg.terrain-active .province-shape.maritime-dash {
+  display: none;
+}
+
+/* Teacher's plate options: keep only the dynasty under study, and optionally
+   remove every river/lake/range label while keeping the hydrography itself. */
+html.export-mode.only-main-polity #grp-polities .polity-shape.neighbor,
+html.export-mode.only-main-polity #grp-polities .polity-shape.rival,
+html.export-mode.only-main-polity #grp-polity-labels .polity-caption.neighbor,
+html.export-mode.only-main-polity #grp-polity-labels .polity-caption.rival,
+html.export-mode.only-main-polity #grp-ghost-diff {
+  display: none;
+}
+
+html.export-mode.no-hydro-labels #grp-rivers .hydro-label {
+  display: none;
+}
+
+/* Capitals: a paper badge so the star reads on both the Han wash and plain
+   terrain, with a two-line name / role label. */
+#grp-export-capitals {
+  pointer-events: none;
+}
+
+.export-capital-halo {
+  fill: #f6f1e6;
+  fill-opacity: 0.96;
+  stroke: rgba(43, 38, 34, 0.28);
+  stroke-width: 1;
+}
+
+.export-capital-star {
+  paint-order: stroke fill;
+  stroke: #f6f1e6;
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+}
+
+.export-capital.historic .export-capital-star {
+  fill: #a63c2a;
+}
+
+.export-capital.modern .export-capital-star {
+  fill: #1f5660;
+}
+
+.export-capital.both .export-capital-star {
+  fill: #2b2622;
+}
+
+.export-capital-label {
+  font-family: var(--serif-stack);
+  font-weight: 700;
+  fill: #2b2622;
+  paint-order: stroke fill;
+  stroke: rgba(246, 241, 230, 0.96);
+  stroke-width: 2.8;
+  stroke-linejoin: round;
+}
+
+.export-capital-role {
+  font-family: var(--sans-stack);
+  font-weight: 600;
+  fill: #6b6258;
+  paint-order: stroke fill;
+  stroke: rgba(246, 241, 230, 0.96);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
+.export-capital.historic .export-capital-role {
+  fill: #8a3a2b;
+}
+
+.export-capital.modern .export-capital-role {
+  fill: #245b67;
+}
+
+/* Modern neighbour-country names are cropped by the plate at this extent;
+   the historical polity labels carry the comparison. */
+html.export-mode #grp-neighbors text {
+  display: none;
+}
+
+/* Scale bar (kept from the live atlas, restyled) --------------------------- */
+html.export-mode #canvas-br-dock {
+  right: calc(20 * var(--fig-u));
+  bottom: calc(16 * var(--fig-u));
+  z-index: 4;
+}
+
+html.export-mode .scale-label {
+  font-size: calc(11.5 * var(--fig-u));
+  color: #4a443c;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+html.export-mode .scale-ruler {
+  border-color: rgba(43, 38, 34, 0.65);
+}
+
+/* Figure masthead / footer ------------------------------------------------ */
+#atlas-export-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  color: var(--fig-ink);
+}
+
+.export-masthead {
+  position: absolute;
+  top: calc(18 * var(--fig-u));
+  left: calc(38 * var(--fig-u));
+  right: calc(38 * var(--fig-u));
+  height: calc(70 * var(--fig-u));
+}
+
+.export-kicker {
+  margin: 0 0 calc(7 * var(--fig-u));
+  font-family: var(--sans-stack);
+  font-size: calc(8.2 * var(--fig-u));
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--fig-muted);
+}
+
+.export-title {
+  margin: 0;
+  font-family: var(--serif-stack);
+  font-size: calc(31 * var(--fig-u));
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: 0.005em;
+  color: var(--fig-ink);
+}
+
+.export-subtitle {
+  margin: calc(7 * var(--fig-u)) 0 0;
+  font-family: var(--serif-stack);
+  font-size: calc(11.2 * var(--fig-u));
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: 0.015em;
+  color: #5d554c;
+}
+
+.export-footer {
+  position: absolute;
+  left: calc(38 * var(--fig-u));
+  right: calc(38 * var(--fig-u));
+  bottom: calc(12 * var(--fig-u));
+  height: calc(48 * var(--fig-u));
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: calc(24 * var(--fig-u));
+  border-top: 1px solid var(--fig-hairline);
+  padding-top: calc(8 * var(--fig-u));
+}
+
+.export-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(6 * var(--fig-u)) calc(16 * var(--fig-u));
+  max-width: 72%;
+}
+
+.export-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(6 * var(--fig-u));
+  font-family: var(--sans-stack);
+  font-size: calc(8.9 * var(--fig-u));
+  line-height: 1.25;
+  letter-spacing: 0.005em;
+  color: #4a443c;
+  white-space: nowrap;
+}
+
+.export-legend-swatch {
+  display: inline-block;
+  width: calc(18 * var(--fig-u));
+  height: calc(10 * var(--fig-u));
+  flex: none;
+}
+
+.export-legend-swatch.is-han {
+  background: rgba(181, 69, 47, 0.34);
+  border: 1px solid rgba(181, 69, 47, 0.86);
+}
+
+.export-legend-swatch.is-neighbor {
+  background: rgba(168, 122, 76, 0.16);
+  border: 1px solid rgba(168, 122, 76, 0.45);
+}
+
+.export-legend-swatch.is-province {
+  height: 0;
+  border-top: 1.4px dashed #4d7d86;
+}
+
+.export-legend-swatch.is-nation {
+  height: 0;
+  border-top: 2px solid #245b67;
+}
+
+.export-legend-swatch.is-terrain {
+  background: linear-gradient(90deg, #e7ddcb 0%, #cdc4b1 46%, #b9ae9a 100%);
+  border: 1px solid rgba(43, 38, 34, 0.18);
+}
+
+.export-legend-swatch.is-capital {
+  width: calc(14 * var(--fig-u));
+  height: calc(14 * var(--fig-u));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #2b2622;
+  font-size: calc(13 * var(--fig-u));
+  line-height: 1;
+}
+
+.export-meta {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+}
+
+.export-note {
+  margin: 0;
+  font-family: var(--sans-stack);
+  font-size: calc(7.4 * var(--fig-u));
+  line-height: 1.45;
+  letter-spacing: 0.015em;
+  color: #857c70;
+}
+
+.export-note-line {
+  display: block;
+}
+
+/* Floating screen-only controls (never part of the screenshot) ------------- */
+#atlas-export-toolbar {
+  position: fixed;
+  top: calc(14 * var(--fig-u));
+  right: calc(16 * var(--fig-u));
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: calc(7 * var(--fig-u));
+  font-family: var(--sans-stack);
+  pointer-events: auto;
+}
+
+#atlas-export-toolbar button,
+#atlas-export-toolbar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: calc(6 * var(--fig-u)) calc(11 * var(--fig-u));
+  border: 1px solid rgba(43, 38, 34, 0.2);
+  border-radius: calc(7 * var(--fig-u));
+  background: rgba(250, 246, 237, 0.94);
+  color: var(--fig-ink);
+  font: inherit;
+  font-size: calc(11 * var(--fig-u));
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(43, 38, 34, 0.1);
+}
+
+#atlas-export-toolbar button.primary {
+  background: var(--fig-han);
+  border-color: var(--fig-han);
+  color: #fdf9f0;
+}
+
+#atlas-export-toolbar button:hover,
+#atlas-export-toolbar a:hover {
+  border-color: rgba(43, 38, 34, 0.42);
+}
+
+html.export-mode.is-exporting #atlas-export-toolbar {
+  display: none;
+}
+
+/* In-app export dialog ---------------------------------------------------- */
+#export-popover {
+  position: fixed;
+  z-index: 60;
+  width: 356px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  padding: 14px;
+  border: 1px solid rgba(43, 38, 34, 0.18);
+  border-radius: 12px;
+  background: rgba(250, 246, 237, 0.985);
+  box-shadow: 0 18px 50px rgba(43, 38, 34, 0.2);
+  font-family: var(--sans-stack);
+  color: var(--text-main);
+}
+
+#export-popover.is-hidden {
+  display: none;
+}
+
+.export-pop-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.export-pop-title {
+  margin: 0;
+  font-family: var(--serif-stack);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.export-pop-sub {
+  margin: 0;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.export-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+}
+
+.export-field > label {
+  flex: 0 0 88px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.export-field input[type="number"],
+.export-field input[type="text"],
+.export-field select {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid rgba(43, 38, 34, 0.2);
+  border-radius: 6px;
+  background: #fffdf8;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text-main);
+}
+
+.export-layer-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px 10px;
+  margin: 4px 0 8px;
+}
+
+.export-layer-grid label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.export-layer-grid input {
+  accent-color: var(--vermilion);
+}
+
+.export-pop-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.export-pop-actions button {
+  padding: 7px 12px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.export-pop-actions .ghost {
+  border: 1px solid rgba(43, 38, 34, 0.2);
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.export-pop-actions .primary {
+  border: 1px solid var(--vermilion);
+  background: var(--vermilion);
+  color: #fffaf0;
+}
+
+.export-pop-hint {
+  margin: 8px 0 0;
+  font-size: 9.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+/* Small screens: the figure is still available through the CLI, but keep the
+   dialog usable and avoid pretending the export layout is WYSIWYG. */
+@media (max-width: 720px) {
+  #export-popover {
+    left: 12px !important;
+    right: 12px;
+    width: auto;
+  }
+  html.export-mode #atlas-shell {
+    padding: calc(94 * var(--fig-u)) calc(18 * var(--fig-u)) calc(70 * var(--fig-u));
+  }
+  .export-masthead,
+  .export-footer {
+    left: calc(20 * var(--fig-u));
+    right: calc(20 * var(--fig-u));
+  }
+  .export-legend {
+    max-width: 100%;
+    gap: 5px 12px;
+  }
+  .export-note {
+    display: none;
+  }
+  .export-title {
+    font-size: calc(26 * var(--fig-u));
+  }
+}

@@ -402,6 +402,18 @@
   </script>
   <title>江山时序 · 中国历史地图时间轴（战国至现代历代疆域、州郡政区与古今地名沿革）</title>
   <link rel="stylesheet" href="css/style.css?v=e267ed0f" />
+  <link rel="stylesheet" href="css/atlas_export.css?v=1" />
+  <script>
+    // Apply the export plate before first paint so the camera and map never
+    // flash at the interactive layout.
+    (function () {
+      try {
+        if (new URLSearchParams(location.search).get('export') === '1') {
+          document.documentElement.classList.add('export-mode');
+        }
+      } catch (_) {}
+    })();
+  </script>
   <script defer src="js/china_geo_data.js?v=aa50363b"></script>
   <script defer src="js/atlas_boot.js?v=5b299b56"></script>
   <script defer src="js/map_data.js?v=5c1d7dd1"></script>
@@ -424,6 +436,7 @@
     data-v-quiz-era="1b65a80a"
     data-v-api="76b75cfa"
   ></script>
+  <script defer src="js/atlas_export.js?v=1"></script>
   <script defer src="js/atlas_search.js?v=aea4767d"></script>
   <meta name="description" id="meta-description" content="交互式中国历史地图时间轴（公元前403年战国三家分晋至现代）：浏览18个朝代200+多阶段历史疆域、州郡道省政区、黄河改道水系、历代古城古今地名对照（点地溯源）、天下名关与青史人物行迹，支持现代省界对照、古地名挑战与简繁中英三语。" />
   <meta name="keywords" content="江山时序,江山时序历史地图,中国历史地图,历史地图时间轴,历代疆域变迁,中国历代地图,古今地名对照,政区沿革查询,点地溯源,古诗词路线地图,战国七雄地图,秦朝郡县地图,西汉地图,西域都护府,三国地图,东晋十六国地图,南北朝地图,唐朝地图,五代十国地图,燕云十六州,北宋地图,南宋地图,大理国地图,元朝行省地图,明朝地图,清朝地图,名关雄隘,函谷关,潼关,剑门关,雁门关,玉门关,山海关,张骞出使西域路线,诸葛亮北伐路线,玄奘西行路线,李白壮游路线,杜甫闻官军收河南河北路线,苏轼贬谪路线,文天祥过零丁洋路线,王阳明行迹,长平之战地图,赤壁之战地图,淝水之战地图,Historical Atlas of China,Chinese History Map Timeline,Jiangshan Atlas" />
@@ -848,6 +861,10 @@
           </svg>
           <span id="lbl-annotate-btn">标注</span>
         </button>
+        <button id="act-export-map" class="action-btn subtle export-trigger-btn" type="button" aria-expanded="false" aria-controls="export-popover" title="选择时间与图层并导出图片 / Export a map figure">
+          <svg class="btn-svg" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="1.6" y="2.6" width="12.8" height="10.8" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.35"/><circle cx="5.4" cy="6.2" r="1.25" fill="currentColor"/><path d="M2.6 12.2l3.6-3.9 2.5 2.5 2-2.1 2.7 3.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          <span id="lbl-export-map">出图</span>
+        </button>
         <span class="toolbar-divider" aria-hidden="true"></span>
         <div class="music-pill-group" role="group" aria-label="古琴雅乐">
           <button id="act-music" class="action-btn subtle music-btn" title="播放 / 暂停古琴雅乐">
@@ -924,6 +941,47 @@
             <span id="sub-quiz-era" class="more-link-sub">盲图猜朝代年份</span>
           </span>
         </button>
+      </div>
+
+      <div id="export-popover" class="is-hidden" role="dialog" aria-label="导出地图图片 / Export map figure">
+        <div class="export-pop-head">
+          <h3 class="export-pop-title" id="export-pop-title">导出地图图片</h3>
+          <p class="export-pop-sub" id="export-pop-sub">英文标注 · 不含史志侧栏</p>
+        </div>
+        <div class="export-field">
+          <label for="export-year" id="lbl-export-year">年份</label>
+          <input id="export-year" type="number" step="1" value="-108" title="公元前用负数，如 -108" />
+        </div>
+        <div class="export-field" style="align-items:flex-start;">
+          <label id="lbl-export-layers" style="padding-top:4px;">图层</label>
+          <div class="export-layer-grid" id="export-layer-grid"></div>
+        </div>
+        <div class="export-field" style="align-items:flex-start;">
+          <label id="lbl-export-annotations" style="padding-top:4px;">标注</label>
+          <div class="export-layer-grid" id="export-options-grid">
+            <label><input type="checkbox" id="export-only-main" /><span id="lbl-export-only-main">仅主政权</span></label>
+            <label><input type="checkbox" id="export-hydro-labels" checked /><span id="lbl-export-hydro-labels">河流名称</span></label>
+            <label><input type="checkbox" id="export-capitals" checked /><span id="lbl-export-capitals">标注首都</span></label>
+          </div>
+        </div>
+        <div class="export-field">
+          <label for="export-size" id="lbl-export-size">输出</label>
+          <select id="export-size">
+            <option value="1200x800">2400 × 1600 PNG (2×)</option>
+            <option value="1600x1000">3200 × 2000 PNG (2×)</option>
+            <option value="1800x1200">3600 × 2400 PNG (2×)</option>
+          </select>
+        </div>
+        <div class="export-field">
+          <label for="export-title-input" id="lbl-export-title">标题</label>
+          <input id="export-title-input" type="text" placeholder="Western Han and Modern China" />
+        </div>
+        <p class="export-pop-hint" id="export-pop-hint">图片在新窗口打开。下载为该窗口的 2× PNG；存档级尺寸请用 scripts/export_figure.py。</p>
+        <div class="export-pop-actions">
+          <button type="button" class="ghost" data-export-cancel id="lbl-export-cancel">取消</button>
+          <button type="button" class="ghost" data-export-preview id="lbl-export-preview">预览</button>
+          <button type="button" class="primary" data-export-download id="lbl-export-download">下载 PNG</button>
+        </div>
       </div>
 
       <div id="locale-popover" class="locale-popover is-hidden" role="menu" aria-label="切换语言 / Switch language">

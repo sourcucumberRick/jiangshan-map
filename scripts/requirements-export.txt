@@ -1,0 +1,3 @@
+# Dependencies for scripts/export_figure.py
+# Install with: pip install -r scripts/requirements-export.txt
+selenium>=4.20
