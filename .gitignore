@@ -1,5 +1,6 @@
 __pycache__/
 *.py[cod]
+.venv/
 _snap_skill_tmp_*.html
 _shot_*.html
 .DS_Store
