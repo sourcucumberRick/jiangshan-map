@@ -30,8 +30,8 @@ python scripts/export_figure.py \
 - **Time:** 108 BCE (西汉武帝元封三年; the 108 BCE snapshot `s_xihan_b3`)
 - **Layers:** historical territory (`polities`), modern province boundaries
   (`provinces`), terrain relief (`terrain`)
-- **Only the Han:** surrounding/rival polities and their labels are hidden
-  (`--only-main`)
+- **Only the Han:** surrounding/rival polities, their labels, and modern
+  neighbour-country outlines are hidden (`--only-main`)
 - **No river names:** all river/lake/range labels are hidden while the
   hydrography itself remains (`--hide-hydro-labels`)
 - **Capitals:** Chang'an (Western Han capital) and Beijing (PRC capital) are
@@ -86,7 +86,7 @@ script starts its own local HTTP server, so no separate `http.server` is needed.
 | `--width` / `--height` | `2400` / `1600` | Output PNG pixels |
 | `--scale` | `2` | CSS viewport is `width/scale` × `height/scale` |
 | `--title` / `--subtitle` | auto | Override the masthead |
-| `--only-main` | off | Hide surrounding/rival polities and their labels |
+| `--only-main` | off | Hide surrounding/rival polities, their labels, and modern neighbour outlines |
 | `--hide-hydro-labels` | off | Hide river/lake/range names, keep the water lines |
 | `--no-capitals` | off | Do not mark the historical capital and Beijing |
 | `--bbox` | `70,16,138,54.5` | `west,south,east,north` map frame |
@@ -145,8 +145,9 @@ in a browser:
 - Fits 70°E–138°E / 16°N–54.5°N, which includes all of the PRC and enough neighbours
   for context.
 - Culls polity labels that would be cut in half by the frame edge.
-- `onlyMain` hides `.neighbor` / `.rival` polity shapes and labels (a protectorate
-  such as the Western Regions Protectorate stays with the main realm).
+- `onlyMain` hides `.neighbor` / `.rival` polity shapes and labels, plus the
+  `#grp-neighbors` modern-country outlines (a protectorate such as the Western
+  Regions Protectorate stays with the main realm).
 - `hydroLabels=0` hides every `.hydro-label`; river, lake and coast lines remain.
 - Capitals are drawn into the map SVG: a star badge plus a two-line
   name/role label. The historical seat comes from the dynasty's `seat` resolved
