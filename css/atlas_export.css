@@ -119,10 +119,10 @@ html.export-mode #atlas-svg.terrain-active .province-boundary-casing {
 
 html.export-mode #atlas-svg .province-boundary-interior,
 html.export-mode #atlas-svg.terrain-active .province-boundary-interior {
-  stroke: #3f7f8a;
-  stroke-width: 1.06;
-  stroke-dasharray: 3.7 2.2;
-  stroke-opacity: 0.88;
+  stroke: #356f7b;
+  stroke-width: 1.2;
+  stroke-dasharray: 3.8 2.1;
+  stroke-opacity: 0.95;
 }
 
 html.export-mode #atlas-svg .province-boundary-outer,
