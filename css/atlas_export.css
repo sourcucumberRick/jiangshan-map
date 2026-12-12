@@ -147,7 +147,8 @@ html.export-mode.only-main-polity #grp-polities .polity-shape.neighbor,
 html.export-mode.only-main-polity #grp-polities .polity-shape.rival,
 html.export-mode.only-main-polity #grp-polity-labels .polity-caption.neighbor,
 html.export-mode.only-main-polity #grp-polity-labels .polity-caption.rival,
-html.export-mode.only-main-polity #grp-ghost-diff {
+html.export-mode.only-main-polity #grp-ghost-diff,
+html.export-mode.only-main-polity #grp-neighbors {
   display: none;
 }
 
